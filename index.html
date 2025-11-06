@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>StudyNotes — Buy PDF (99 PKR)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center p-6">
+  <div class="max-w-3xl w-full bg-white rounded-2xl shadow-lg overflow-hidden">
+    <div class="p-6 sm:p-8">
+      <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-semibold">StudyNotes — Exam Notes</h1>
+        <span class="text-sm text-gray-500">Price: <strong>99 PKR</strong></span>
+      </div>
+
+      <p class="mt-4 text-gray-600">Short preview of the PDF notes. Click <span class="font-medium">Buy</span> to pay with Easypaisa and download the complete notes as a PDF.</p>
+
+      <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="md:col-span-2 p-4 border rounded-lg bg-gray-50">
+          <h2 class="font-semibold">Notes Preview</h2>
+          <ul class="mt-3 list-disc list-inside text-gray-700">
+            <li>Chapter 1 — Important formulas & definitions</li>
+            <li>Chapter 2 — Past paper questions & short solutions</li>
+            <li>Chapter 3 — Tips for exam day</li>
+          </ul>
+          <blockquote class="mt-4 text-sm text-gray-500">This is a demo preview. The full PDF will be generated after payment.</blockquote>
+        </div>
+
+        <div class="p-4 border rounded-lg flex flex-col gap-3">
+          <div>
+            <label class="text-sm text-gray-600">Your phone (for login/receipt)</label>
+            <input id="phone" type="text" placeholder="03XX-XXXXXXX" class="mt-1 block w-full rounded-md border-gray-200 shadow-sm focus:ring-0 p-2" />
+          </div>
+
+          <div>
+            <label class="text-sm text-gray-600">Name (optional)</label>
+            <input id="name" type="text" placeholder="Ali Khan" class="mt-1 block w-full rounded-md border-gray-200 shadow-sm focus:ring-0 p-2" />
+          </div>
+
+          <button id="buyBtn" class="mt-2 bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700">Buy for 99 PKR</button>
+
+          <div id="status" class="text-sm text-gray-600"></div>
+        </div>
+      </div>
+
+      <hr class="my-6" />
+
+      <div class="text-xs text-gray-500">Note: This is a simple client-side demo designed as a single HTML+JS file using Tailwind. It simulates the Easypaisa flow by asking you to send the payment externally and paste the transaction ID. For real integration you must implement server-side Easypaisa API calls to verify payments.</div>
+    </div>
+  </div>
+
+  <!-- Payment modal (hidden) -->
+  <div id="modal" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-lg max-w-xl w-full p-6">
+      <h3 class="text-lg font-semibold">Easypaisa Payment</h3>
+      <p class="mt-2 text-gray-600">Send <strong>99 PKR</strong> to the Easypaisa number below, then paste the transaction ID to get your PDF.</p>
+
+      <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 rounded border bg-gray-50">
+          <div class="text-sm text-gray-500">Easypaisa Number</div>
+          <div class="mt-1 font-medium text-lg">03XX-XXXXXXX</div>
+          <div class="mt-2 text-xs text-gray-500">Or scan QR from your Easypaisa app (if you have seller QR)</div>
+        </div>
+
+        <div>
+          <label class="text-sm text-gray-600">Your Phone (again)</label>
+          <input id="payPhone" type="text" placeholder="03XX-XXXXXXX" class="mt-1 block w-full rounded-md border-gray-200 shadow-sm focus:ring-0 p-2" />
+
+          <label class="mt-3 text-sm text-gray-600">Transaction ID (from Easypaisa)</label>
+          <input id="txn" type="text" placeholder="e.g. TXN123456789" class="mt-1 block w-full rounded-md border-gray-200 shadow-sm focus:ring-0 p-2" />
+
+          <label class="mt-3 text-sm text-gray-600">Optional note</label>
+          <input id="note" type="text" placeholder="Your roll no / class" class="mt-1 block w-full rounded-md border-gray-200 shadow-sm focus:ring-0 p-2" />
+        </div>
+      </div>
+
+      <div class="mt-6 flex gap-3 justify-end">
+        <button id="cancelModal" class="px-4 py-2 rounded-md border">Cancel</button>
+        <button id="confirmPay" class="px-4 py-2 rounded-md bg-green-600 text-white">Confirm Payment</button>
+      </div>
+
+      <p id="modalNote" class="mt-4 text-xs text-gray-500">This page only simulates the flow. In production, a server should call Easypaisa APIs to verify the transaction ID before delivering the PDF.</p>
+    </div>
+  </div>
+
+<script>
+  // Minimal client-side logic for demo
+  const buyBtn = document.getElementById('buyBtn')
+  const modal = document.getElementById('modal')
+  const cancelModal = document.getElementById('cancelModal')
+  const confirmPay = document.getElementById('confirmPay')
+  const status = document.getElementById('status')
+
+  buyBtn.addEventListener('click', () => {
+    const phone = document.getElementById('phone').value.trim()
+    if (!phone) {
+      status.textContent = 'Please enter your phone number first.'
+      status.classList.add('text-red-500')
+      return
+    }
+    // open modal
+    document.getElementById('payPhone').value = phone
+    modal.classList.remove('hidden')
+    modal.classList.add('flex')
+  })
+
+  cancelModal.addEventListener('click', () => {
+    modal.classList.add('hidden')
+    modal.classList.remove('flex')
+  })
+
+  confirmPay.addEventListener('click', async () => {
+    const txn = document.getElementById('txn').value.trim()
+    const payPhone = document.getElementById('payPhone').value.trim()
+    const name = document.getElementById('name').value.trim() || 'Student'
+
+    if (!payPhone) {
+      alert('Please enter your phone in the payment form.')
+      return
+    }
+
+    if (!txn || txn.length < 5) {
+      alert('Please paste a valid transaction ID from your Easypaisa receipt (this demo accepts any non-empty value).')
+      return
+    }
+
+    // Simulate verification delay
+    confirmPay.disabled = true
+    confirmPay.textContent = 'Verifying...'
+
+    await new Promise(r => setTimeout(r, 1000))
+
+    // NOTE: THIS IS A CLIENT-SIDE DEMO. Real apps must verify the txn on the server.
+
+    // Create a simple PDF (using jsPDF) and trigger download
+    try {
+      const {{ jsPDF }} = window.jspdf
+      const doc = new jsPDF({ unit: 'pt', format: 'a4' })
+      const title = 'Exam Notes — Complete PDF'
+      doc.setFontSize(18)
+      doc.text(title, 40, 60)
+
+      doc.setFontSize(12)
+      const bodyText = `Generated for: ${name} (${payPhone})\nTransaction ID: ${txn}\n\n---\n\nCHAPTER 1: Important formulas and definitions\n1. Formula A: ...\n2. Formula B: ...\n\nCHAPTER 2: Past paper questions\nQ1: ...\nAns: ...\n\nCHAPTER 3: Exam tips\n- Read questions carefully\n- Manage time\n\nThis PDF was created by the StudyNotes demo. For a production system, please integrate server-side Easypaisa verification before delivering paid files.`
+
+      // Simple text wrap
+      const splitText = doc.splitTextToSize(bodyText, 520)
+      doc.text(splitText, 40, 100)
+
+      const filename = `studynotes_${payPhone.replace(/[^0-9]/g,'') || 'user'}.pdf`
+      doc.save(filename)
+
+      status.textContent = 'Payment confirmed — your PDF should download automatically.'
+      status.classList.remove('text-red-500')
+      status.classList.add('text-green-600')
+
+      // close modal
+      modal.classList.add('hidden')
+      modal.classList.remove('flex')
+    } catch (err) {
+      alert('Failed to generate PDF: ' + err)
+    } finally {
+      confirmPay.disabled = false
+      confirmPay.textContent = 'Confirm Payment'
+    }
+  })
+</script>
+</body>
+</html>
